@@ -10,6 +10,7 @@ from urllib.parse import urlencode, urlsplit
 
 from edition.history import get_history
 from edition.seal import init_editions, seal
+from edition.trial import edit_trial, get_trial, init_trials, seal_trial, withdraw_trial
 from proof.batches import init_batches, list_batch_proofs
 from proof.freeze import freeze, get_proof, init_proofs
 from proof.ranges import ExcerptRange
@@ -22,9 +23,10 @@ from source.catalog import DuplicateRecording, get_recording, record
 from source.revisions import init_recordings
 from storage import Conflict, Missing, connect, identifier
 from web.archive import archive_page, candidate_page
-from web.forms import fields_from, one, positive_integer
+from web.forms import fields_from, nonnegative_integer, one, positive_integer
 from web.reading import note, sheet, submit
 from web.reveal import render_disclosure, reveal
+from web.trial import trial_page
 
 
 SAMPLE_PATH = Path(__file__).resolve().parent.parent / 'samples' / 'bay.json'
@@ -65,6 +67,7 @@ def initialize(db, sample=False):
         init_disclosures(db)
         init_receipts(db)
         init_editions(db)
+        init_trials(db)
     if sample:
         seed_samples(db)
 
@@ -100,6 +103,8 @@ def _desk_home():
         '<label>基准稿号 <input name="proof" required></label><button>查看正式校记</button></form>'
         '<form method="get" action="/history"><label>定稿号 <input name="number" required></label>'
         '<button>核回定稿</button></form>'
+        '<form method="get" action="/trial"><label>试排稿号 <input name="proof" required></label>'
+        '<label>行号 <input name="line" required></label><button>办理正文试排</button></form>'
     )
 
 
@@ -147,10 +152,33 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 return candidate_page(db, one(fields, 'proof'))
             if path == '/history':
                 return archive_page(db, one(fields, 'number'))
+            if path == '/trial':
+                return trial_page(get_trial(db, one(fields, 'proof'), positive_integer(one(fields, 'line'))))
         if method == 'POST' and path == '/seal':
             number = one(fields, 'number')
             selected = tuple(positive_integer(value) for value in fields.get('note_id', ()))
             seal(db, number, one(fields, 'proof'), selected)
+            return archive_page(db, number)
+        if method == 'POST' and path == '/trial/edit':
+            trial = edit_trial(
+                db, one(fields, 'proof'), positive_integer(one(fields, 'line')),
+                one(fields, 'version'), positive_integer(one(fields, 'note_id')),
+                nonnegative_integer(one(fields, 'start')), nonnegative_integer(one(fields, 'stop')),
+                one(fields, 'replacement'),
+            )
+            return trial_page(trial)
+        if method == 'POST' and path == '/trial/withdraw':
+            trial = withdraw_trial(
+                db, one(fields, 'proof'), positive_integer(one(fields, 'line')),
+                one(fields, 'version'), positive_integer(one(fields, 'note_id')),
+            )
+            return trial_page(trial)
+        if method == 'POST' and path == '/trial/seal':
+            number = one(fields, 'number')
+            seal_trial(
+                db, number, one(fields, 'proof'), positive_integer(one(fields, 'line')),
+                one(fields, 'version'),
+            )
             return archive_page(db, number)
         raise Missing('找不到馆员页面')
 

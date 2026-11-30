@@ -16,6 +16,7 @@ class SealedEdition:
     lines: tuple[EditionLine, ...]
     notes: tuple[ReviewNote, ...]
     citations: tuple[EditionCitation, ...]
+    held: 'HeldTrial | None' = None
 
 
 def init_editions(db):

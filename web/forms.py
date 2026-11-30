@@ -36,6 +36,12 @@ def positive_integer(value):
     return int(value)
 
 
+def nonnegative_integer(value):
+    if not value.isascii() or not value.isdecimal() or len(value) > 18:
+        raise ValueError('号码须为非负整数')
+    return int(value)
+
+
 def render_proof_form(assignment, action, line=None):
     common = ''.join(hidden(key, value) for key, value in (
         ('reader', assignment.reader), ('proof', assignment.proof), ('token', assignment.token), ('action', action),
