@@ -1,0 +1,23 @@
+{
+  "recordings": [
+    {
+      "recording": "R7",
+      "credit_id": "lin",
+      "credit_name": "林老师",
+      "segments": [
+        ["r7-east", ["旧码头清晨先挂一盏灯。", "天亮后，摆渡人把木板搭到岸上。"]],
+        ["r7-bridge", ["桥下的潮声一直传到巷口。", "桥面铺的是邻里凑来的青石。"]]
+      ]
+    },
+    {
+      "recording": "R9",
+      "credit_id": "zhou",
+      "credit_name": "周老师",
+      "segments": [["r9-map", ["馆里的手绘图把老井标在墙角。", "访客可以从东窗看到那条小巷。"]]]
+    }
+  ],
+  "proofs": [
+    {"proof": "A", "batch": "BAY", "excerpts": [["R7", 2, 4], ["R9", 0, 1]]},
+    {"proof": "B", "batch": "BAY", "excerpts": [["R7", 0, 2]]}
+  ]
+}
